@@ -4,7 +4,24 @@
   import portrait from './assets/portrait.webp';
   import { jobs, projects } from './work.js';
 
-  const sections = ['Home', 'Experience', 'Projects', 'Contact'];
+  import { copy, initialLanguage, rememberLanguage } from './languages.js';
+
+  const sections = ['home', 'experience', 'projects', 'contact'];
+  let language = $state(initialLanguage());
+  let t = $derived(copy[language]);
+  let roles = $derived(jobs.map(job => language === 'de' ? { ...job, ...job.de } : job));
+
+  $effect(() => {
+    document.documentElement.lang = language;
+    document.title = `Tajinder Dhaliwal — ${t.title}`;
+    document.querySelector('meta[name="description"]').content = `Tajinder Dhaliwal — ${t.description}`;
+  });
+
+  function switchLanguage(code) {
+    language = code;
+    rememberLanguage(code);
+  }
+
   const stack = [
     ['ABAP', CodeXml, '#155ac4'], ['SAPUI5', PanelsTopLeft, '#00877f'],
     ['SAP BTP', Cloud, '#147acc'], ['SAP CAP', Boxes, '#6947c6'],
@@ -16,7 +33,7 @@
   let menu = $state(false);
   let active = $state('home');
   let selected = $state(0);
-  let project = $derived(projects[selected]);
+  let project = $derived(language === 'de' ? { ...projects[selected], ...projects[selected].de } : projects[selected]);
   let cv, toggle;
 
   onMount(() => {
@@ -53,7 +70,7 @@
 {/snippet}
 
 {#snippet history()}
-  {#each jobs as job}
+  {#each roles as job}
     <article class="job">
       <div class="flex flex-wrap items-baseline justify-between gap-1">
         <h3>{job.role}</h3><span class="dates">{job.dates}</span>
@@ -65,17 +82,25 @@
   {/each}
 {/snippet}
 
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#content">{t.skip}</a>
 <header class="sticky top-0 z-10 bg-white">
   <div class="wrap flex h-[74px] items-center justify-between gap-4">
     <a class="brand" href="#home" onclick={() => menu = false}>tajinder<span>.dev</span></a>
-    <nav id="navigation" aria-label="Main navigation" class:expanded={menu}>
-      {#each sections as title}
-        <a href={'#' + title.toLowerCase()} aria-current={active === title.toLowerCase() ? 'location' : undefined} onclick={() => menu = false}>{title}</a>
+    <nav id="navigation" aria-label={t.nav} class:expanded={menu}>
+      {#each sections as id}
+        <a href={'#' + id} aria-current={active === id ? 'location' : undefined} onclick={() => menu = false}>{t[id]}</a>
       {/each}
     </nav>
-    <button class="outline-btn" onclick={() => { menu = false; cv.showModal(); }}>Open CV</button>
-    <button class="md:hidden" aria-label="Menu" aria-controls="navigation" aria-expanded={menu} bind:this={toggle} onclick={() => menu = !menu}>{#if menu}<X />{:else}<Menu />{/if}</button>
+    <div class="languages" role="group" aria-label={t.language}>
+      {#each ['en', 'de'] as code}
+        <button lang={code} aria-label={code === 'de' ? 'Deutsch' : 'English'}
+          aria-pressed={language === code} onclick={() => switchLanguage(code)}>{code.toUpperCase()}</button>
+      {/each}
+    </div>
+    <button class="outline-btn cv-button" aria-label={t.open} onclick={() => { menu = false; cv.showModal(); }}>
+      <span class="full-label">{t.shortCV}</span><span class="compact-label">CV</span>
+    </button>
+    <button class="md:hidden" aria-label={t.menu} aria-controls="navigation" aria-expanded={menu} bind:this={toggle} onclick={() => menu = !menu}>{#if menu}<X />{:else}<Menu />{/if}</button>
   </div>
 </header>
 <main id="content" tabindex="-1">
@@ -84,29 +109,29 @@
       <div class="hero grid items-center">
         <div>
           <h1>Tajinder Dhaliwal</h1>
-          <p class="role">Senior SAP Developer</p>
-          <p class="bio">I build apps and connect business systems. I’m a tech enthusiast exploring how <strong>AI agents</strong> can automate everyday tasks, from gathering data to drafting documentation.</p>
+          <p class="role">{t.role}</p>
+          <p class="bio">{t.intro} <strong>{t.agents}</strong> {t.outcome}</p>
           <div class="social flex items-center gap-5">
-            <a href={github} aria-label="GitHub profile">{@render gitIcon()}</a>
-            <a href={'mailto:' + email} aria-label="Email Tajinder"><Mail size={25} /></a>
-            <span class="inline-flex items-center gap-1.5"><MapPin size={17} />Hanau, Germany</span>
+            <a href={github} aria-label={t.github}>{@render gitIcon()}</a>
+            <a href={'mailto:' + email} aria-label={t.email}><Mail size={25} /></a>
+            <span class="inline-flex items-center gap-1.5"><MapPin size={17} />{t.location}</span>
           </div>
         </div>
-        <div class="photo"><img src={portrait} width="840" height="840" alt="Portrait of Tajinder Dhaliwal" fetchpriority="high" /></div>
+        <div class="photo"><img src={portrait} width="840" height="840" alt={t.portrait} fetchpriority="high" /></div>
       </div>
-      <div class="stack"><h2>Tech Stack</h2>
+      <div class="stack"><h2>{t.stack}</h2>
         <ul>{#each stack as [title, Icon, color]}<li><span style:background={color}><Icon size={25} strokeWidth={1.8} /></span>{title}</li>{/each}</ul>
       </div>
     </div>
   </section>
   <section id="experience" class="wrap pad experience grid items-start">
-    <div><h2>Work<br class="hidden lg:block" /> experience</h2><p class="since">Since March 2019</p></div>
+    <div><h2>{t.history}</h2><p class="since">{t.since}</p></div>
     <div class="grid gap-5">{@render history()}</div>
   </section>
   <section id="projects" class="tint pad">
     <div class="wrap">
-      <p class="label">Projects</p><h2>Selected client work</h2>
-      <div class="tabs flex flex-wrap" role="tablist" aria-label="Client projects">
+      <p class="label">{t.projects}</p><h2>{t.work}</h2>
+      <div class="tabs flex flex-wrap" role="tablist" aria-label={t.clients}>
         {#each projects as item, i}
           <button role="tab" id={'client-' + i} aria-controls="case" aria-selected={selected === i} tabindex={selected === i ? 0 : -1} onclick={() => selected = i} onkeydown={navigateTabs}>{item.client}</button>
         {/each}
@@ -123,24 +148,24 @@
     </div>
   </section>
   <section id="contact" class="wrap pad">
-    <p class="label">Contact</p><h2>Let’s talk.</h2>
-    <p class="mt-4 text-slate-600">What’s one task you’d like to stop doing by hand?</p>
+    <p class="label">{t.contact}</p><h2>{t.talk}</h2>
+    <p class="mt-4 text-slate-600">{t.question}</p>
     <div class="mt-6 flex flex-wrap gap-x-10 gap-y-2">
-      <a href={'mailto:' + email} aria-label={'Email me at ' + email}><Mail />{email}</a>
+      <a href={'mailto:' + email} aria-label={t.mailto + ' ' + email}><Mail />{email}</a>
       <a href={github}>{@render gitIcon()} GitHub <ArrowUpRight size={17} /></a>
     </div>
   </section>
 </main>
-<footer><div class="wrap flex items-center justify-between"><span>Tajinder Dhaliwal</span><a href="#home">Back to top <ArrowUp size={17} /></a></div></footer>
+<footer><div class="wrap flex items-center justify-between"><span>Tajinder Dhaliwal</span><a href="#home">{t.top} <ArrowUp size={17} /></a></div></footer>
 <dialog bind:this={cv} aria-labelledby="cv-title">
   <div class="toolbar flex items-center justify-between">
-    <button class="outline-btn" onclick={() => window.print()}><Printer size={16}/> Print / Save PDF</button>
-    <button aria-label="Close CV" onclick={() => cv.close()}><X /></button>
+    <button class="outline-btn" onclick={() => window.print()}><Printer size={16}/> {t.print}</button>
+    <button aria-label={t.close} onclick={() => cv.close()}><X /></button>
   </div>
   <h2 id="cv-title">Tajinder Dhaliwal</h2>
-  <p>Senior SAP Developer · Hanau, Germany</p><a href={'mailto:' + email}>{email}</a>
-  <h3>Experience</h3>{@render history()}
-  <h3>Technical skills</h3>
-  <p>ABAP OO, SAP RAP, SAP CAP, SAPUI5, SAP BTP, Integration Suite, SAP AIF, IDocs, REST APIs, SOAP, proxies and OData.</p>
-  <h3>Education</h3><p>M.Sc. (2019) and B.Sc. (2015) in Mechanical Engineering, TU Darmstadt</p>
+  <p>{t.role} · {t.location}</p><a href={'mailto:' + email}>{email}</a>
+  <h3>{t.experience}</h3>{@render history()}
+  <h3>{t.skills}</h3>
+  <p>ABAP OO, SAP RAP, SAP CAP, SAPUI5, SAP BTP, Integration Suite, SAP AIF, IDocs, REST APIs, SOAP, {t.protocols}.</p>
+  <h3>{t.education}</h3><p>{t.degrees}</p>
 </dialog>
