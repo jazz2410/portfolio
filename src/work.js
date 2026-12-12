@@ -1,17 +1,26 @@
+import insignion from '../insignion.md?raw';
+import hrmny from '../hrmny.md?raw';
+import accenture from '../accenture.md?raw';
+
+// Each employer file contains one plain-text bullet per line.
+function bullets(markdown) {
+  return markdown.split(/\r?\n/).filter(line => line.startsWith('- ')).map(line => line.slice(2).trim());
+}
+
 export const jobs = [
   {
     company: 'INSIGNION Management Consulting GmbH', role: 'Senior SAP Developer', dates: 'Mar 2025 – Present',
-    details: ['Designed an app that generates transport documentation directly from backend data.', 'Helped define a greenfield architecture, integrated external systems, and extended HR portal applications.'],
+    details: bullets(insignion),
     tools: ['SAP CAP', 'Build Work Zone', 'Integration Suite', 'SAPUI5']
   },
   {
     company: 'HRMNY GmbH', role: 'Senior SAP Developer', dates: 'Oct 2024 – Feb 2025',
-    details: ['Assessed existing HCM processes and helped plan a new S/4HANA implementation.', 'Adapted custom code, extended SAPUI5 apps, and resolved time management issues.'],
+    details: bullets(hrmny),
     tools: ['S/4HANA', 'HCM', 'SAPUI5']
   },
   {
     company: 'Accenture Technology Solutions GmbH', role: 'SAP Developer', dates: 'Mar 2019 – Sep 2024',
-    details: ['Rebuilt interfaces for cloud and on-premise migrations and developed custom reports.', 'Trained junior developers and supported a development team in India.'],
+    details: bullets(accenture),
     tools: ['REST APIs', 'SAP AIF', 'SAPUI5', 'SD/MM', 'PM/CS']
   }
 ];
