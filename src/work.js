@@ -11,17 +11,17 @@ export const jobs = [
   {
     company: 'INSIGNION Management Consulting GmbH', role: 'Senior SAP Developer', dates: 'Mar 2025 – Present',
     details: bullets(insignion),
-    tools: ['SAP CAP', 'Build Work Zone', 'Integration Suite', 'SAPUI5']
+    tools: ['SAP CAP', 'SAP Build Work Zone', 'SAP Integration Suite', 'SAPUI5', 'SAP HCM']
   },
   {
     company: 'HRMNY GmbH', role: 'Senior SAP Developer', dates: 'Oct 2024 – Feb 2025',
     details: bullets(hrmny),
-    tools: ['S/4HANA', 'HCM', 'SAPUI5']
+    tools: ['SAP S/4HANA', 'SAP HCM', 'SAPUI5']
   },
   {
     company: 'Accenture Technology Solutions GmbH', role: 'SAP Developer', dates: 'Mar 2019 – Sep 2024',
     details: bullets(accenture),
-    tools: ['REST APIs', 'SAP AIF', 'SAPUI5', 'SD/MM', 'PM/CS']
+    tools: ['REST APIs', 'SAP AIF', 'SAPUI5', 'SAP SD', 'SAP MM', 'SAP PM', 'SAP CS']
   }
 ];
 

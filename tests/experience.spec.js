@@ -18,3 +18,16 @@ test('experience and CV show the approved bullets for each employer', async ({ p
     }
   }
 });
+test('career entries show individual SAP module tags on the page and CV', async ({ page }) => {
+  await page.goto('/');
+  for (const section of ['#experience', 'dialog']) {
+    if (section === 'dialog') await page.getByRole('button', { name: 'Open CV' }).click();
+    for (const [company, modules] of Object.entries({
+      INSIGNION: ['SAP HCM'], HRMNY: ['SAP HCM'],
+      Accenture: ['SAP SD', 'SAP MM', 'SAP PM', 'SAP CS']
+    })) {
+      const tags = page.locator(section).getByRole('article').filter({ hasText: company }).locator('.tag');
+      await expect(tags).toContainText(modules, { timeout: 1500 });
+    }
+  }
+});
