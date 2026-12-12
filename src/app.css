@@ -1,0 +1,124 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: Manrope;
+  src: url('@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@theme {
+  --color-paper: #f6f3eb;
+  --color-ink: #201e1b;
+  --color-muted: #59534a;
+  --color-line: #d3cbbe;
+  --color-accent: #bb3c25;
+  --color-ember: #ff886d;
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: Manrope, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-paper font-sans text-ink antialiased; }
+  h1, h2, h3 { @apply font-display font-semibold; }
+  a:focus-visible { @apply outline-2 outline-offset-4 outline-accent; }
+  section[id] { scroll-margin-top: 1.5rem; }
+  ::selection { background: #ffab96; color: var(--color-ink); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
+  }
+}
+
+@layer components {
+  .shell { width: min(100% - clamp(2.5rem, 11vw, 11.5rem), 76rem); margin-inline: auto; }
+  .skip-link { @apply absolute z-10 -translate-y-full bg-ink px-4 py-3 text-paper focus:translate-y-0; }
+  .eyebrow { @apply font-mono text-xs font-medium uppercase; letter-spacing: .13em; }
+  .accent { @apply text-accent; }
+  .site-header { @apply border-b border-line; min-height: 78px; }
+  .brand { @apply font-display font-semibold; }
+  .brand-name { @apply hidden sm:inline; }
+  .monogram { @apply grid place-content-center bg-ink text-paper; display: inline-block; padding: 8px 7px; font-size: 15px; line-height: 1; letter-spacing: -.05em; }
+  .monogram span { @apply text-ember; }
+  .site-header nav { gap: clamp(.85rem, 3.2vw, 2.4rem); }
+  .site-header nav a { @apply inline-flex min-h-11 items-center gap-1.5 text-sm font-bold hover:text-accent; }
+  .site-header nav .nav-contact { @apply text-accent; }
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, .66fr); gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3.1rem, 6.1vw, 5.4rem); }
+  .hero .eyebrow { @apply text-muted; }
+  .signal { @apply size-2 shrink-0 rounded-full bg-accent; box-shadow: 0 0 0 4px #f0d7ca; }
+  .hero h1 { font-size: clamp(4.3rem, 8.25vw, 8.2rem); line-height: .87; letter-spacing: -.075em; margin: .25em 0; }
+  .hero-lede { @apply text-muted; max-width: 39ch; font-size: clamp(1.05rem, 1.66vw, 1.32rem); line-height: 1.58; }
+  .hero-lede strong { @apply font-extrabold text-ink; }
+  .hero-links { @apply mt-7; }
+  .button { @apply inline-flex min-h-12 items-center justify-center gap-4 px-4 py-2.5 text-sm font-extrabold transition-colors; }
+  .primary { @apply bg-ink text-paper hover:bg-accent; }
+  .text-link { @apply inline-flex min-h-11 items-center gap-1.5 text-sm font-extrabold hover:text-accent; }
+  .text-link svg { width: 15px; height: 15px; }
+  .portrait { @apply min-w-0; }
+  .portrait-stage { @apply relative isolate overflow-hidden; aspect-ratio: 1.05; background: #ead2bc; background-image: linear-gradient(90deg, #86513d19 1px, transparent 1px), linear-gradient(#86513d19 1px, transparent 1px); background-size: 27px 27px; }
+  .portrait-stage::before { content: ''; position: absolute; width: 74%; aspect-ratio: 1; border-radius: 50%; left: 13%; top: 10%; background: #dfab8c; opacity: .8; }
+  .portrait-stage img { @apply absolute bottom-0 h-auto; width: 89%; left: 5.5%; }
+  .photo-index { @apply absolute left-3 top-3 z-10 font-mono text-[10px]; letter-spacing: .12em; }
+  .cross { @apply absolute right-3 top-2 font-mono text-xl; }
+  .portrait-corner { position: absolute; bottom: 11px; right: 11px; width: 14px; height: 14px; border-bottom: 1px solid #34261e; border-right: 1px solid #34261e; }
+  .portrait figcaption { @apply border-b border-line py-3; font-size: 10px; }
+  .focus-band { @apply bg-ink text-paper; }
+  .focus-inner { grid-template-columns: minmax(0, .91fr) minmax(0, 1.25fr); gap: clamp(1.75rem, 5vw, 5rem); padding-block: clamp(2rem, 4vw, 3.4rem); }
+  .focus-label { @apply mb-3 text-ember; }
+  .focus-inner h2 { font-size: clamp(1.8rem, 3.4vw, 3.1rem); line-height: 1.04; letter-spacing: -.05em; }
+  .workflow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .workflow li { @apply grid content-start gap-3 border-t border-[#777066] pt-3 text-sm font-semibold; position: relative; }
+  .workflow li:not(:last-child)::after { content: '→'; position: absolute; top: .65rem; right: .15rem; color: var(--color-ember); }
+  .step-number { @apply font-mono text-xs text-ember; }
+  .section { padding-block: clamp(3.4rem, 8vw, 7rem); }
+  .section-index { @apply mb-4 text-muted; }
+  .section-index span { @apply font-bold text-accent; }
+  .section h2 { font-size: clamp(2.65rem, 5.7vw, 5.5rem); line-height: .99; letter-spacing: -.074em; }
+  .section-heading > p:last-child, .contact > p:not(.eyebrow) { @apply mt-4 text-muted; font-size: 1.08rem; line-height: 1.65; }
+  .featured { @apply mt-9 border border-line; grid-template-columns: 1.12fr .88fr; }
+  .feature-copy { padding: clamp(1.35rem, 4.5vw, 4rem); }
+  .project-type { @apply mb-3 font-semibold text-accent; }
+  .section h3 { font-size: clamp(1.65rem, 3vw, 3rem); line-height: 1.08; letter-spacing: -.045em; }
+  .feature-copy > p:not(.eyebrow), .project-row p:not(.eyebrow), .about-copy p { @apply text-muted; line-height: 1.72; }
+  .feature-copy > p:not(.eyebrow) { @apply mt-4; max-width: 50ch; }
+  .tech { @apply mt-5 text-muted; font-size: 10px; }
+  .feature-visual { @apply grid content-center; position: relative; background: #e9e0d1; background-image: radial-gradient(#8b7b6a60 1px, transparent 1px); background-size: 14px 14px; min-height: 230px; padding: 2rem 1rem; }
+  .visual-label { @apply absolute left-3 right-3 top-2 flex justify-between font-mono text-[10px] text-muted; letter-spacing: .1em; }
+  .flow { @apply mx-auto grid justify-items-center; width: min(100%, 16rem); }
+  .flow-node { @apply w-full border border-line bg-paper px-3 py-2 font-mono text-xs font-semibold; }
+  .flow-node span { @apply mr-2 text-accent; }
+  .flow-active { @apply border-ink bg-ink text-paper; }
+  .flow-active span { @apply text-ember; }
+  .flow-line { @apply h-3 w-px bg-muted; }
+  .project-row { @apply border-b border-line; grid-template-columns: 1.05fr .95fr; gap: clamp(1rem, 5vw, 5rem); padding-block: clamp(1.5rem, 3vw, 2.8rem); }
+  .project-row h3 { font-size: clamp(1.5rem, 2.45vw, 2.35rem); }
+  .project-row .tech { @apply mt-3; }
+  .about-band { background: #ede7db; }
+  .about-grid { grid-template-columns: 1fr 1fr; gap: clamp(1.25rem, 6vw, 6rem); align-items: start; }
+  .about-copy { @apply grid gap-4; font-size: clamp(1rem, 1.5vw, 1.16rem); }
+  .contact .button { min-width: 8.2rem; }
+  .contact > div { @apply mt-6; }
+  .site-footer { @apply border-t border-line text-sm font-bold text-muted; min-height: 68px; }
+  .site-footer a { @apply inline-flex min-h-11 items-center gap-2 hover:text-accent; }
+
+  @media (max-width: 767px) {
+    .site-header { min-height: 62px; }
+    .hero { grid-template-columns: 1fr; gap: 2rem; }
+    .hero h1 { font-size: clamp(3.5rem, 13.2vw, 6.7rem); }
+    .portrait { width: min(100%, 28rem); }
+    .focus-inner, .featured, .project-row, .about-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 340px) {
+    .workflow { grid-template-columns: 1fr; }
+    .workflow li { grid-template-columns: 1.5rem 1fr; }
+    .workflow li::after { display: none; }
+  }
+}
