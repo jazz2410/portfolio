@@ -1,124 +1,146 @@
 <script>
+  import { onMount } from 'svelte';
+  import { Mail, MapPin, Menu, X, ArrowUp, ArrowUpRight, ArrowDown, Printer, CodeXml, PanelsTopLeft, Cloud, Network, Database, Braces, Workflow, Boxes } from '@lucide/svelte';
   import portrait from './assets/portrait.webp';
-  import { projects } from './work.js';
+  import { jobs, projects } from './work.js';
 
-  const workflow = ['Find the repetition', 'Give the agent a clear task', 'Keep a human in the loop'];
+  const sections = ['Home', 'Experience', 'Projects', 'Contact'];
+  const stack = [
+    ['ABAP', CodeXml, '#155ac4'], ['SAPUI5', PanelsTopLeft, '#00877f'],
+    ['SAP BTP', Cloud, '#147acc'], ['SAP CAP', Boxes, '#6947c6'],
+    ['S/4HANA', Database, '#125492'], ['Integration Suite', Workflow, '#b85612'],
+    ['REST APIs', Braces, '#267447'], ['OData', Network, '#5455ad']
+  ];
+  const email = 'tonidhaliwal@gmail.com';
+  const github = 'https://github.com/jazz2410';
+  let menu = $state(false);
+  let active = $state('home');
+  let selected = $state(0);
+  let project = $derived(projects[selected]);
+  let cv, toggle;
+
+  onMount(() => {
+    const nodes = [...document.querySelectorAll('main section')];
+    function update() {
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      active = atEnd ? 'contact' : nodes.filter(node => node.getBoundingClientRect().top <= 130).at(-1)?.id ?? 'home';
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  });
+
+  function navigateTabs(event) {
+    const count = projects.length;
+    const next = { ArrowRight: (selected + 1) % count, ArrowLeft: (selected + count - 1) % count, Home: 0, End: count - 1 }[event.key];
+    if (typeof next !== 'number') return;
+    event.preventDefault();
+    selected = next;
+    document.getElementById(`client-${next}`).focus();
+  }
 </script>
 
-{#snippet arrow(diagonal = false)}
-  <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-    {#if diagonal}<path d="M6 18 18 6M8 6h10v10" />{:else}<path d="M4 12h15m-6-6 6 6-6 6" />{/if}
+<svelte:window onkeydown={e => { if (menu && e.key === 'Escape') { menu = false; toggle.focus(); } }} />
+
+{#snippet gitIcon()}
+  <svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">
+    <path d="M9 22v-3c-3.8 1.2-4.1-1.6-5.8-2.5M15 22v-3.7c0-1-.3-1.8-1-2.2 3.9-.5 7-1.7 7-7 0-1.4-.5-2.5-1.4-3.4.2-.8.4-2.1-.2-3.7-1.5 0-3.3 1-4.2 1.6a13 13 0 0 0-6.4 0C7.9 3 6.1 2 4.6 2c-.6 1.6-.4 2.9-.2 3.7A4.9 4.9 0 0 0 3 9.1c0 5.3 3.1 6.5 7 7-.6.4-1 1.2-1 2.2V19" />
   </svg>
 {/snippet}
 
-<a class="skip-link" href="#content">Skip to content</a>
-<header id="top" class="site-header shell flex items-center justify-between">
-  <a class="brand inline-flex items-center gap-3" href="#top" aria-label="Tajinder Dhaliwal, back to top">
-    <span class="monogram" aria-hidden="true">TD<span>.</span></span>
-    <span class="brand-name">Tajinder Dhaliwal</span>
-  </a>
-  <nav class="flex items-center" aria-label="Main navigation">
-    <a href="#work">Work</a>
-    <a href="#about">About</a>
-    <a class="nav-contact" href="#contact">Contact <span aria-hidden="true">↗</span></a>
-  </nav>
-</header>
+{#snippet tags(tools)}
+  <ul class="flex flex-wrap gap-2">{#each tools as tool}<li class="tag">{tool}</li>{/each}</ul>
+{/snippet}
 
-<main id="content" tabindex="-1">
-  <section class="shell hero grid items-center" aria-labelledby="intro-title">
-    <div class="hero-copy">
-      <p class="eyebrow flex items-center gap-3"><span class="signal" aria-hidden="true"></span> Developer &amp; tech enthusiast</p>
-      <h1 id="intro-title">Tajinder<br /> Dhaliwal<span class="accent">.</span></h1>
-      <p class="hero-lede">I build software that connects systems. I’m exploring how <strong>AI agents</strong> can take repetitive work off people’s plates.</p>
-      <div class="hero-links flex flex-wrap items-center gap-x-6 gap-y-3">
-        <a class="button primary" href="#work">See selected work {@render arrow()}</a>
-        <a class="text-link" href="#contact">Get in touch {@render arrow(true)}</a>
+{#snippet history()}
+  {#each jobs as job}
+    <article class="job">
+      <div class="flex flex-wrap items-baseline justify-between gap-1">
+        <h3>{job.role}</h3><span class="dates">{job.dates}</span>
       </div>
-    </div>
-    <figure class="portrait">
-      <div class="portrait-stage">
-        <span class="photo-index" aria-hidden="true">FIG. 01</span>
-        <span class="cross" aria-hidden="true">+</span>
-        <img src={portrait} width="840" height="840" alt="Portrait of Tajinder Dhaliwal" fetchpriority="high" />
-        <span class="portrait-corner" aria-hidden="true"></span>
-      </div>
-      <figcaption class="eyebrow flex items-center justify-between gap-3"><span>Tajinder Dhaliwal</span><span>Hanau, Germany</span></figcaption>
-    </figure>
-  </section>
-
-  <section class="focus-band" aria-labelledby="focus-title">
-    <div class="shell focus-inner grid items-center">
-      <div>
-        <p class="eyebrow focus-label">What I’m exploring</p>
-        <h2 id="focus-title">AI agents for<br class="hidden lg:block" /> everyday workflows.</h2>
-      </div>
-      <ol class="workflow grid" aria-label="My approach to agent automation">
-        {#each workflow as step, index (step)}
-          <li><span class="step-number" aria-hidden="true">0{index + 1}</span><span>{step}</span></li>
-        {/each}
-      </ol>
-    </div>
-  </section>
-
-  <section id="work" class="shell section" aria-labelledby="work-title">
-    <div class="section-heading">
-      <p class="eyebrow section-index"><span>01</span> / Selected work</p>
-      <h2 id="work-title">What I’ve built<span class="accent">.</span></h2>
-      <p>Applications, integrations, and automations that simplify real work.</p>
-    </div>
-    <article class="featured grid">
-      <div class="feature-copy">
-        <p class="eyebrow project-type">01 / Workflow automation</p>
-        <h3>Documentation at the push of a button</h3>
-        <p>I designed and built an application that automatically documents SAP transports from backend data. Users trigger it from the frontend and review the generated documentation right there.</p>
-        <p class="eyebrow tech">SAP CAP · Build Work Zone</p>
-      </div>
-      <div class="feature-visual" aria-hidden="true">
-        <div class="visual-label">PROCESS / 01 <span>↘</span></div>
-        <div class="flow">
-          <div class="flow-node"><span>01</span> Read transport data</div>
-          <span class="flow-line"></span>
-          <div class="flow-node flow-active"><span>02</span> Generate documentation</div>
-          <span class="flow-line"></span>
-          <div class="flow-node"><span>03</span> Review in the app</div>
-        </div>
-      </div>
+      <p class="company">{job.company}</p>
+      <ul class="details list-disc pl-5">{#each job.details as detail}<li>{detail}</li>{/each}</ul>
+      {@render tags(job.tools)}
     </article>
-    <div class="project-list">
-      {#each projects as project (project.number)}
-        <article class="project-row grid">
-          <div><p class="eyebrow project-type">{project.number} / {project.type}</p><h3>{project.title}</h3></div>
-          <div><p>{project.description}</p><p class="eyebrow tech">{project.tools}</p></div>
-        </article>
+  {/each}
+{/snippet}
+
+<a class="skip" href="#content">Skip to content</a>
+<header class="sticky top-0 z-10 bg-white">
+  <div class="wrap flex h-[74px] items-center justify-between gap-4">
+    <a class="brand" href="#home" onclick={() => menu = false}>tajinder<span>.dev</span></a>
+    <nav id="navigation" aria-label="Main navigation" class:expanded={menu}>
+      {#each sections as title}
+        <a href={'#' + title.toLowerCase()} aria-current={active === title.toLowerCase() ? 'location' : undefined} onclick={() => menu = false}>{title}</a>
       {/each}
+    </nav>
+    <button class="outline-btn" onclick={() => { menu = false; cv.showModal(); }}>Open CV</button>
+    <button class="md:hidden" aria-label="Menu" aria-controls="navigation" aria-expanded={menu} bind:this={toggle} onclick={() => menu = !menu}>{#if menu}<X />{:else}<Menu />{/if}</button>
+  </div>
+</header>
+<main id="content" tabindex="-1">
+  <section id="home" class="tint">
+    <div class="wrap intro">
+      <div class="hero grid items-center">
+        <div>
+          <h1>Tajinder Dhaliwal</h1>
+          <p class="role">Senior SAP Developer</p>
+          <p class="bio">I build apps and connect business systems. I’m a tech enthusiast exploring how <strong>AI agents</strong> can automate everyday tasks, from gathering data to drafting documentation.</p>
+          <div class="social flex items-center gap-5">
+            <a href={github} aria-label="GitHub profile">{@render gitIcon()}</a>
+            <a href={'mailto:' + email} aria-label="Email Tajinder"><Mail size={25} /></a>
+            <span class="inline-flex items-center gap-1.5"><MapPin size={17} />Hanau, Germany</span>
+          </div>
+        </div>
+        <div class="photo"><img src={portrait} width="840" height="840" alt="Portrait of Tajinder Dhaliwal" fetchpriority="high" /></div>
+      </div>
+      <div class="stack"><h2>Tech Stack</h2>
+        <ul>{#each stack as [title, Icon, color]}<li><span style:background={color}><Icon size={25} strokeWidth={1.8} /></span>{title}</li>{/each}</ul>
+      </div>
     </div>
   </section>
-
-  <section id="about" class="about-band" aria-labelledby="about-title">
-    <div class="shell section about-grid grid">
-      <div class="section-heading">
-        <p class="eyebrow section-index"><span>02</span> / About me</p>
-        <h2 id="about-title">How I got here<span class="accent">.</span></h2>
+  <section id="experience" class="wrap pad experience grid items-start">
+    <div><h2>Work<br class="hidden lg:block" /> experience</h2><p class="since">Since March 2019</p></div>
+    <div class="grid gap-5">{@render history()}</div>
+  </section>
+  <section id="projects" class="tint pad">
+    <div class="wrap">
+      <p class="label">Projects</p><h2>Selected client work</h2>
+      <div class="tabs flex flex-wrap" role="tablist" aria-label="Client projects">
+        {#each projects as item, i}
+          <button role="tab" id={'client-' + i} aria-controls="case" aria-selected={selected === i} tabindex={selected === i ? 0 : -1} onclick={() => selected = i} onkeydown={navigateTabs}>{item.client}</button>
+        {/each}
       </div>
-      <div class="about-copy">
-        <p>I studied mechanical engineering at TU Darmstadt before moving into software. I now work as a senior developer at INSIGNION, building applications and connecting enterprise systems.</p>
-        <p>What draws me to AI agents is a practical question: which parts of a workflow can software handle reliably, and where does a person still need to make the call?</p>
+      <div class="case grid items-center" role="tabpanel" id="case" aria-labelledby={'client-' + selected} tabindex="0">
+        <div class="diagram" aria-hidden="true">
+          {#each project.steps as step, i}
+            {#if i}<ArrowDown size={20} />{/if}
+            <span>{step}</span>
+          {/each}
+        </div>
+        <div class="story"><h3>{project.title}</h3><p>{project.text}</p>{@render tags(project.tools)}</div>
       </div>
     </div>
   </section>
-
-  <section id="contact" class="shell section contact" aria-labelledby="contact-title">
-    <p class="eyebrow section-index"><span>03</span> / Contact</p>
-    <h2 id="contact-title">Let’s talk<span class="accent">.</span></h2>
-    <p>Have an idea for a workflow an AI agent could help with? I’d like to hear it.</p>
-    <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a class="button primary" href="mailto:tonidhaliwal@gmail.com">Email me {@render arrow(true)}</a>
-      <a class="text-link" href="https://github.com/jazz2410">GitHub {@render arrow(true)}</a>
+  <section id="contact" class="wrap pad">
+    <p class="label">Contact</p><h2>Let’s talk.</h2>
+    <p class="mt-4 text-slate-600">What’s one task you’d like to stop doing by hand?</p>
+    <div class="mt-6 flex flex-wrap gap-x-10 gap-y-2">
+      <a href={'mailto:' + email} aria-label={'Email me at ' + email}><Mail />{email}</a>
+      <a href={github}>{@render gitIcon()} GitHub <ArrowUpRight size={17} /></a>
     </div>
   </section>
 </main>
-
-<footer class="shell site-footer flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
-  <span>Tajinder Dhaliwal</span>
-  <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
-</footer>
+<footer><div class="wrap flex items-center justify-between"><span>Tajinder Dhaliwal</span><a href="#home">Back to top <ArrowUp size={17} /></a></div></footer>
+<dialog bind:this={cv} aria-labelledby="cv-title">
+  <div class="toolbar flex items-center justify-between">
+    <button class="outline-btn" onclick={() => window.print()}><Printer size={16}/> Print / Save PDF</button>
+    <button aria-label="Close CV" onclick={() => cv.close()}><X /></button>
+  </div>
+  <h2 id="cv-title">Tajinder Dhaliwal</h2>
+  <p>Senior SAP Developer · Hanau, Germany</p><a href={'mailto:' + email}>{email}</a>
+  <h3>Experience</h3>{@render history()}
+  <h3>Technical skills</h3>
+  <p>ABAP OO, SAP RAP, SAP CAP, SAPUI5, SAP BTP, Integration Suite, SAP AIF, IDocs, REST APIs, SOAP, proxies and OData.</p>
+  <h3>Education</h3><p>M.Sc. (2019) and B.Sc. (2015) in Mechanical Engineering, TU Darmstadt</p>
+</dialog>

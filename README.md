@@ -21,4 +21,4 @@ npm test
 
 The production build is `dist/index.html`. It embeds the CSS, JavaScript, fonts, and portrait, so it can be opened locally or served by any static host. Only deploy the `dist/` output, not the repository root or the source CV.
 
-Page copy lives in `src/App.svelte`, with supporting projects in `src/work.js`. The web portrait is derived from the supplied photo; the source Markdown is not bundled.
+Page copy lives in `src/App.svelte`, with work history and client projects in `src/work.js`. The web portrait is derived from the supplied photo; the source Markdown is not bundled.

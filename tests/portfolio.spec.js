@@ -19,15 +19,21 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
     test('navigation reaches real sections and contact links are actionable', async ({ page }) => {
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Main navigation' });
-      await nav.getByRole('link', { name: 'Work' }).click();
-      await expect(page).toHaveURL(/#work$/);
+      if (viewport.width < 768) await page.getByRole('button', { name: 'Menu' }).click();
+      await nav.getByRole('link', { name: 'Projects' }).click();
+      await expect(page).toHaveURL(/#projects$/);
       await expect(page.getByRole('heading', { name: 'Documentation at the push of a button' })).toBeVisible();
-      await nav.getByRole('link', { name: 'About' }).click();
-      await expect(page).toHaveURL(/#about$/);
+      await page.getByRole('tab', { name: 'Deutsche Telekom' }).click();
+      await expect(page.getByRole('tabpanel')).toContainText('REST APIs');
+      if (viewport.width < 768) await page.getByRole('button', { name: 'Menu' }).click();
+      await nav.getByRole('link', { name: 'Experience' }).click();
+      await expect(page).toHaveURL(/#experience$/);
+      await expect(page.locator('#experience')).toContainText('Accenture');
+      if (viewport.width < 768) await page.getByRole('button', { name: 'Menu' }).click();
       await nav.getByRole('link', { name: 'Contact' }).click();
       await expect(page).toHaveURL(/#contact$/);
       await expect(page.getByRole('link', { name: /Email me/ })).toHaveAttribute('href', /^mailto:/);
-      await expect(page.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/jazz2410');
+      await expect(page.locator('#contact').getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/jazz2410');
     });
   });
 }
@@ -38,4 +44,14 @@ test('keyboard users can skip directly to the content', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('main')).toBeFocused();
+});
+test('SAP stack and printable CV are accessible without exposing private notes', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('#home')).toContainText('SAPUI5');
+  await page.getByRole('button', {name:'Open CV'}).click();
+  const cv = page.getByRole('dialog');
+  await expect(cv).toContainText('TU Darmstadt');
+  await expect(cv).not.toContainText(/Vogelsang|Notizen/);
+  await page.keyboard.press('Escape');
+  await expect(cv).not.toBeVisible();
 });
