@@ -3,3 +3,7 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
+
+# Keep private CV drafts out of the public portfolio
+/*Lebenslauf*.md
+/private/
