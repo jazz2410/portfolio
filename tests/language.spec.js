@@ -1,13 +1,11 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [320, 768, 1366]) {
-  test(`language switch works across projects and CV at ${width}px`, async ({ page }) => {
+  test(`language switch works across experience and CV at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 850 });
     await page.goto('/');
-    await page.getByRole('tab', {name:'Deutsche Telekom'}).click();
     await page.getByRole('button', {name:'Deutsch'}).click({ timeout: 2000 });
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(page.getByRole('tabpanel')).toContainText('Schnittstellen');
     await expect(page.locator('#experience')).toContainText('Berufserfahrung');
     await expect(page.locator('#home')).toContainText('KI-Agenten');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);

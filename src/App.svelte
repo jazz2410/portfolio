@@ -1,12 +1,12 @@
 <script>
   import { onMount } from 'svelte';
-  import { Mail, MapPin, Menu, X, ArrowUp, ArrowUpRight, ArrowDown, Printer, CodeXml, PanelsTopLeft, Cloud, Network, Database, Braces, Workflow, Boxes } from '@lucide/svelte';
+  import { Mail, MapPin, Menu, X, ArrowUp, ArrowUpRight, Printer, CodeXml, PanelsTopLeft, Cloud, Network, Database, Braces, Workflow, Boxes } from '@lucide/svelte';
   import portrait from './assets/portrait.webp';
-  import { jobs, projects } from './work.js';
+  import { jobs } from './work.js';
 
   import { copy, initialLanguage, rememberLanguage } from './languages.js';
 
-  const sections = ['home', 'experience', 'projects', 'contact'];
+  const sections = ['home', 'experience', 'blogs', 'contact'];
   let language = $state(initialLanguage());
   let t = $derived(copy[language]);
   let roles = $derived(jobs.map(job => language === 'de' ? { ...job, ...job.de } : job));
@@ -32,8 +32,6 @@
   const github = 'https://github.com/jazz2410';
   let menu = $state(false);
   let active = $state('home');
-  let selected = $state(0);
-  let project = $derived(language === 'de' ? { ...projects[selected], ...projects[selected].de } : projects[selected]);
   let cv, toggle;
 
   onMount(() => {
@@ -46,15 +44,6 @@
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   });
-
-  function navigateTabs(event) {
-    const count = projects.length;
-    const next = { ArrowRight: (selected + 1) % count, ArrowLeft: (selected + count - 1) % count, Home: 0, End: count - 1 }[event.key];
-    if (typeof next !== 'number') return;
-    event.preventDefault();
-    selected = next;
-    document.getElementById(`client-${next}`).focus();
-  }
 </script>
 
 <svelte:window onkeydown={e => { if (menu && e.key === 'Escape') { menu = false; toggle.focus(); } }} />
@@ -88,7 +77,11 @@
     <a class="brand" href="#home" onclick={() => menu = false}>tajinder<span>.dev</span></a>
     <nav id="navigation" aria-label={t.nav} class:expanded={menu}>
       {#each sections as id}
-        <a href={'#' + id} aria-current={active === id ? 'location' : undefined} onclick={() => menu = false}>{t[id]}</a>
+        {#if id === 'blogs'}
+          <button disabled title={language === 'de' ? 'Demnächst' : 'Coming soon'} class="cursor-default text-slate-500 hover:text-slate-500">Blogs</button>
+        {:else}
+          <a href={'#' + id} aria-current={active === id ? 'location' : undefined} onclick={() => menu = false}>{t[id]}</a>
+        {/if}
       {/each}
     </nav>
     <div class="languages" role="group" aria-label={t.language}>
@@ -128,35 +121,52 @@
     <div><h2>{t.history}</h2><p class="since">{t.since}</p></div>
     <div class="grid gap-5">{@render history()}</div>
   </section>
-  <section id="projects" class="tint pad">
-    <div class="wrap">
-      <p class="label">{t.projects}</p><h2>{t.work}</h2>
-      <div class="tabs flex flex-wrap" role="tablist" aria-label={t.clients}>
-        {#each projects as item, i}
-          <button role="tab" id={'client-' + i} aria-controls="case" aria-selected={selected === i} tabindex={selected === i ? 0 : -1} onclick={() => selected = i} onkeydown={navigateTabs}>{item.client}</button>
-        {/each}
-      </div>
-      <div class="case grid items-center" role="tabpanel" id="case" aria-labelledby={'client-' + selected} tabindex="0">
-        <div class="diagram" aria-hidden="true">
-          {#each project.steps as step, i}
-            {#if i}<ArrowDown size={20} />{/if}
-            <span>{step}</span>
-          {/each}
+  <section id="contact" class="tint">
+    <div class="wrap pad grid items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
+      <div>
+        <p class="label">{t.contact}</p>
+        <h2>{t.talk}</h2>
+        <p class="mt-4 text-slate-600">{t.question}</p>
+        <div class="mt-5 grid justify-items-start gap-1">
+          <a href={'mailto:' + email} aria-label={t.mailto + ' ' + email}><Mail />{email}</a>
+          <a href={github}>{@render gitIcon()} GitHub <ArrowUpRight size={17} /></a>
         </div>
-        <div class="story"><h3>{project.title}</h3><p>{project.text}</p>{@render tags(project.tools)}</div>
       </div>
-    </div>
-  </section>
-  <section id="contact" class="wrap pad">
-    <p class="label">{t.contact}</p><h2>{t.talk}</h2>
-    <p class="mt-4 text-slate-600">{t.question}</p>
-    <div class="mt-6 flex flex-wrap gap-x-10 gap-y-2">
-      <a href={'mailto:' + email} aria-label={t.mailto + ' ' + email}><Mail />{email}</a>
-      <a href={github}>{@render gitIcon()} GitHub <ArrowUpRight size={17} /></a>
+      <form aria-label={t.contact} aria-describedby="form-note" onsubmit={event => event.preventDefault()}
+        class="grid min-w-0 gap-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <p id="form-note" class="border-l-2 border-blue pl-3 text-sm leading-6 text-slate-600">{t.form.note}</p>
+        <div class="grid gap-5 sm:grid-cols-2">
+          <label>Name<input type="text" autocomplete="name" /></label>
+          <label>{t.form.email}<input type="email" autocomplete="email" /></label>
+        </div>
+        <label>{t.form.message}<textarea rows="5" placeholder={t.form.prompt}></textarea></label>
+        <button type="submit" disabled class="cursor-not-allowed rounded-lg bg-slate-200 px-5 text-sm font-semibold text-slate-600 hover:text-slate-600 sm:justify-self-start">{t.form.send}</button>
+      </form>
     </div>
   </section>
 </main>
-<footer><div class="wrap flex items-center justify-between"><span>Tajinder Dhaliwal</span><a href="#home">{t.top} <ArrowUp size={17} /></a></div></footer>
+<section id="impressum" aria-labelledby="notice-title" tabindex="-1" class="tint hidden target:block">
+  <div class="wrap py-10">
+    <div class="flex items-center justify-between">
+      <h2 id="notice-title">Impressum</h2>
+      <a href="#footer" aria-label={language === 'de' ? 'Schließen' : 'Close'}><X /></a>
+    </div>
+    <address class="mt-4 not-italic leading-7">
+      Tajinder Dhaliwal<br />
+      Vogelsangstr. 23<br />
+      63457 Hanau<br />
+      {language === 'de' ? 'Deutschland' : 'Germany'}<br />
+      <a class="text-blue underline" href={'mailto:' + email}>{email}</a>
+    </address>
+  </div>
+</section>
+<footer id="footer">
+  <div class="wrap flex flex-wrap items-center justify-between gap-x-5">
+    <span class="mr-auto max-sm:w-full">Tajinder Dhaliwal</span>
+    <a href="#impressum">Impressum</a>
+    <a href="#home">{t.top} <ArrowUp size={17} /></a>
+  </div>
+</footer>
 <dialog bind:this={cv} aria-labelledby="cv-title">
   <div class="toolbar flex items-center justify-between">
     <button class="outline-btn" onclick={() => window.print()}><Printer size={16}/> {t.print}</button>

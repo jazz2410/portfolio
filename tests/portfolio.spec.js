@@ -20,12 +20,8 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await page.goto('/');
       const nav = page.getByRole('navigation', { name: 'Main navigation' });
       if (viewport.width < 768) await page.getByRole('button', { name: 'Menu' }).click();
-      await nav.getByRole('link', { name: 'Projects' }).click();
-      await expect(page).toHaveURL(/#projects$/);
-      await expect(page.getByRole('heading', { name: 'Documentation at the push of a button' })).toBeVisible();
-      await page.getByRole('tab', { name: 'Deutsche Telekom' }).click();
-      await expect(page.getByRole('tabpanel')).toContainText('REST APIs');
-      if (viewport.width < 768) await page.getByRole('button', { name: 'Menu' }).click();
+      await expect(nav.getByRole('button', { name: 'Blogs' })).toBeDisabled({ timeout: 1500 });
+      await expect(page.locator('#projects, #blogs, a[href="#projects"]')).toHaveCount(0);
       await nav.getByRole('link', { name: 'Experience' }).click();
       await expect(page).toHaveURL(/#experience$/);
       await expect(page.locator('#experience')).toContainText('Accenture');

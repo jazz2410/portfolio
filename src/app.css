@@ -30,7 +30,7 @@
   .languages button { @apply min-h-11 w-11 rounded-[10px] text-xs font-semibold text-slate-600 hover:text-blue; }
   .languages button[aria-pressed=true] { @apply bg-white text-blue shadow-sm; }
   .compact-label { display: none; }
-  :lang(de) :is(.job, .story, h2, dialog) { hyphens: auto; overflow-wrap: anywhere; }
+  :lang(de) :is(.job, h2, dialog) { hyphens: auto; overflow-wrap: anywhere; }
   :lang(de).experience h2 { font-size: clamp(1.75rem, 2.4vw, 2rem); }
   :lang(de).experience { grid-template-columns: 27% 1fr; }
   @media (max-width: 960px) {
@@ -68,20 +68,15 @@
   .stack li span { @apply grid size-12 place-items-center rounded-xl text-white shadow-sm; }
   .experience { grid-template-columns: 23% 1fr; gap: 4%; }
   .since { @apply mt-5 inline-block rounded-md border border-blue px-3 py-2 text-sm font-medium text-blue; }
-  .job, .case { @apply rounded-2xl border border-slate-200 bg-white p-7 shadow-sm; }
+  .job { @apply rounded-2xl border border-slate-200 bg-white p-7 shadow-sm; }
   .dates { @apply text-sm text-slate-500; }
   .company { @apply mt-2 text-sm font-medium text-blue; }
-  .details, .story p { @apply my-4 grid gap-1 text-[.94rem] leading-7 text-slate-600; }
+  .details { @apply my-4 grid gap-1 text-[.94rem] leading-7 text-slate-600; }
   .tag { @apply rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700; }
   .label { @apply mb-2 font-semibold uppercase tracking-wide; }
-  .tabs { @apply my-6 gap-2; }
-  .tabs button { @apply rounded-lg px-4 text-sm font-medium; }
-  .tabs [aria-selected=true] { @apply bg-blue text-white; }
-  .case { grid-template-columns: .9fr 1.1fr; gap: 5%; }
-  .story h3 { @apply text-2xl; }
-  .diagram { @apply grid justify-items-center gap-2 rounded-xl bg-[#e8f2ff] px-4 py-9 text-blue; background-image: radial-gradient(#aecaf1 1px, transparent 1px); background-size: 16px 16px; }
-  .diagram span { @apply w-full max-w-64 rounded-lg border border-blue/20 bg-white px-2 py-3 text-center text-sm font-medium text-ink shadow-sm; }
-  .diagram span:nth-of-type(2) { @apply bg-blue text-white; }
+  #contact label { @apply grid min-w-0 gap-2 text-sm font-semibold; }
+  #contact :is(input, textarea) { @apply min-h-11 w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2.5 text-base font-normal placeholder:text-slate-500 focus:border-blue; }
+  #contact textarea { @apply resize-y; }
   #contact a { @apply font-medium; }
   #contact svg { @apply text-blue; }
   dialog { @apply m-auto max-h-[90dvh] w-[92%] max-w-3xl rounded-xl px-6 pb-7 text-sm leading-6 text-ink; }
@@ -104,7 +99,7 @@
     nav.expanded { display: flex; }
     .brand { font-size: 1.1rem; }
     .outline-btn { @apply px-2.5 text-xs; }
-    .hero, .case { grid-template-columns: 1fr; gap: 1.7rem; }
+    .hero { grid-template-columns: 1fr; gap: 1.7rem; }
     .hero { text-align: center; }
     .photo { grid-row: 1; width: min(72%, 260px); }
     .intro { padding-block: 2rem 3rem; }
@@ -114,8 +109,7 @@
     .stack ul { @apply grid grid-cols-4 gap-x-1 gap-y-5; }
     .stack li { font-size: .68rem; }
     .stack li span { @apply size-11; }
-    .job, .case { @apply p-5; }
-    .tabs button { @apply px-2.5 text-[.8125rem]; }
+    .job { @apply p-5; }
     #contact a { @apply text-sm; }
     footer { @apply text-xs; }
   }
