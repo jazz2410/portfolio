@@ -29,7 +29,7 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
       await nav.getByRole('link', { name: 'Contact' }).click();
       await expect(page).toHaveURL(/#contact$/);
       await expect(page.getByRole('link', { name: /Email me/ })).toHaveAttribute('href', /^mailto:/);
-      await expect(page.locator('#contact').getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/jazz2410');
+      await expect(page.locator('#contact').getByRole('link', { name: /LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/tajinder-singh-dhaliwal-447937b6/');
     });
   });
 }
@@ -50,4 +50,16 @@ test('SAP stack and printable CV are accessible without exposing private notes',
   await expect(cv).not.toContainText(/Vogelsang|Notizen/);
   await page.keyboard.press('Escape');
   await expect(cv).not.toBeVisible();
+});
+test('LinkedIn links and bilingual certification history', async ({page}) => {
+  await page.goto('/');
+  await expect(page.locator('a[href*="github.com"]')).toHaveCount(0, {timeout: 1500});
+  await expect(page.locator('a[href="https://www.linkedin.com/in/tajinder-singh-dhaliwal-447937b6/"]')).toHaveCount(2);
+  const list = page.locator('#certifications li');
+  await expect(list).toHaveCount(8);
+  await expect(list.first()).toContainText('October 2027');
+  await expect(list.last()).toContainText('Universität Duisburg-Essen');
+  await page.getByRole('button', {name:'Deutsch'}).click();
+  await expect(page.locator('#certifications h2')).toHaveText('Zertifizierungen');
+  await expect(list.first()).toContainText('Oktober 2027');
 });

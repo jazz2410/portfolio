@@ -1,6 +1,7 @@
 <script>
   import { onMount } from 'svelte';
   import { Mail, MapPin, Menu, X, ArrowUp, ArrowUpRight, Printer, CodeXml, PanelsTopLeft, Cloud, Network, Database, Braces, Workflow, Boxes } from '@lucide/svelte';
+  import { certifications, month } from './certifications.js';
   import portrait from './assets/portrait.webp';
   import { jobs } from './work.js';
 
@@ -29,7 +30,7 @@
     ['REST APIs', Braces, '#267447'], ['OData', Network, '#5455ad']
   ];
   const email = 'tonidhaliwal@gmail.com';
-  const github = 'https://github.com/jazz2410';
+  const linkedin = 'https://www.linkedin.com/in/tajinder-singh-dhaliwal-447937b6/';
   let menu = $state(false);
   let active = $state('home');
   let cv, toggle;
@@ -48,9 +49,9 @@
 
 <svelte:window onkeydown={e => { if (menu && e.key === 'Escape') { menu = false; toggle.focus(); } }} />
 
-{#snippet gitIcon()}
-  <svg width="25" height="25" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">
-    <path d="M9 22v-3c-3.8 1.2-4.1-1.6-5.8-2.5M15 22v-3.7c0-1-.3-1.8-1-2.2 3.9-.5 7-1.7 7-7 0-1.4-.5-2.5-1.4-3.4.2-.8.4-2.1-.2-3.7-1.5 0-3.3 1-4.2 1.6a13 13 0 0 0-6.4 0C7.9 3 6.1 2 4.6 2c-.6 1.6-.4 2.9-.2 3.7A4.9 4.9 0 0 0 3 9.1c0 5.3 3.1 6.5 7 7-.6.4-1 1.2-1 2.2V19" />
+{#snippet linkedinIcon()}
+  <svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <path fill-rule="evenodd" d="M3 1h18a2 2 0 0 1 2 2v18a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2ZM4 9h3.4v11H4zM5.7 3.6a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 9h3.2v1.5c.6-1.1 1.8-1.8 3.4-1.8 3.3 0 4 2 4 5V20h-3.4v-5.6c0-1.4 0-2.8-1.8-2.8s-2 1.5-2 2.8V20H10z" />
   </svg>
 {/snippet}
 
@@ -105,7 +106,7 @@
           <p class="role">{t.role}</p>
           <p class="bio">{t.intro} <strong>{t.agents}</strong> {t.outcome}</p>
           <div class="social flex items-center gap-5">
-            <a href={github} aria-label={t.github}>{@render gitIcon()}</a>
+            <a href={linkedin} aria-label={t.linkedin}>{@render linkedinIcon()}</a>
             <a href={'mailto:' + email} aria-label={t.email}><Mail size={25} /></a>
             <span class="inline-flex items-center gap-1.5"><MapPin size={17} />{t.location}</span>
           </div>
@@ -121,6 +122,23 @@
     <div><h2>{t.history}</h2><p class="since">{t.since}</p></div>
     <div class="grid gap-5">{@render history()}</div>
   </section>
+  <div id="certifications" class="wrap border-t border-slate-200 py-14" role="region" aria-labelledby="cert-title">
+    <h2 id="cert-title">{t.certifications}</h2>
+    <ul class="mt-7 grid gap-4 md:grid-cols-2">
+      {#each certifications as cert (cert.title)}
+        <li class="grid content-start gap-2 rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <span class="text-sm font-semibold text-blue">{cert.issuer}</span>
+          <h3 class="text-base leading-snug tracking-normal">{cert.title}</h3>
+          {#if cert.issued}
+            <p class="text-sm text-slate-600">
+              {t.issued}: <time datetime={cert.issued}>{month(cert.issued, language)}</time>
+              · {t.expiry}: <time datetime={cert.expires}>{month(cert.expires, language)}</time>
+            </p>
+          {/if}
+        </li>
+      {/each}
+    </ul>
+  </div>
   <section id="contact" class="tint">
     <div class="wrap pad grid items-start gap-8 lg:grid-cols-[2fr_3fr] lg:gap-16">
       <div>
@@ -129,7 +147,7 @@
         <p class="mt-4 text-slate-600">{t.question}</p>
         <div class="mt-5 grid justify-items-start gap-1">
           <a href={'mailto:' + email} aria-label={t.mailto + ' ' + email}><Mail />{email}</a>
-          <a href={github}>{@render gitIcon()} GitHub <ArrowUpRight size={17} /></a>
+          <a href={linkedin}>{@render linkedinIcon()} LinkedIn <ArrowUpRight size={17} /></a>
         </div>
       </div>
       <form aria-label={t.contact} aria-describedby="form-note" onsubmit={event => event.preventDefault()}
